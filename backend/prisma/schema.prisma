@@ -1,0 +1,92 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  bills   Bill[]
+  clients Client[]
+  items   Item[]
+}
+
+model Client {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String?
+  phone     String?
+  address   String?
+  gstin     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  bills Bill[]
+}
+
+model Item {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String?
+  price       Float
+  unit        String   @default("pcs")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  billItems BillItem[]
+}
+
+model Bill {
+  id         Int      @id @default(autoincrement())
+  billNumber String
+  date       DateTime
+  dueDate    DateTime?
+  subtotal   Float
+  tax        Float
+  taxRate    Float    @default(18)
+  total      Float
+  status     String   @default("pending") // pending, paid
+  notes      String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  userId   Int
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clientId Int
+  client   Client @relation(fields: [clientId], references: [id])
+
+  items BillItem[]
+
+  @@unique([userId, billNumber])
+}
+
+model BillItem {
+  id          Int    @id @default(autoincrement())
+  description String
+  quantity    Int
+  price       Float
+
+  billId Int
+  bill   Bill @relation(fields: [billId], references: [id], onDelete: Cascade)
+  
+  itemId Int
+  item   Item @relation(fields: [itemId], references: [id], onDelete: Cascade)
+}

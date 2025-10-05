@@ -1,0 +1,30 @@
+{
+  "name": "billgenius",
+  "version": "0.1.0",
+  "description": "Smart Bill Generator for Freelancers and Small Businesses",
+  "private": true,
+  "scripts": {
+    "install:all": "npm run install:frontend && npm run install:backend",
+    "install:frontend": "cd frontend && npm install",
+    "install:backend": "cd backend && npm install",
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:frontend": "cd frontend && npm run dev",
+    "dev:backend": "cd backend && npm run dev",
+    "build:frontend": "cd frontend && npm run build",
+    "setup:db": "cd backend && npx prisma generate && npx prisma migrate dev",
+    "prisma:studio": "cd backend && npx prisma studio"
+  },
+  "keywords": [
+    "invoice",
+    "bill",
+    "generator",
+    "freelance",
+    "small-business"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "tailwindcss-animate": "^1.0.7"
+  }
+}
